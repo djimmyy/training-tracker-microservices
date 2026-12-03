@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package progression;
+
+service ProgressionService {
+  rpc GetRecommendation (ExerciseHistory) returns (Recommendation);
+}
+
+message SetEntry {
+  double weight_kg = 1;
+  int32 reps = 2;
+  int32 rpe = 3;          // effort perçu (1-10)
+}
+
+message Session {
+  string date = 1;        // "2026-12-03"
+  repeated SetEntry sets = 2;
+}
+
+message ExerciseHistory {
+  string exercise_name = 1;
+  repeated Session sessions = 2;   // de la plus ancienne à la plus récente
+}
+
+message Recommendation {
+  double estimated_1rm = 1;
+  bool plateau_detected = 2;
+  string action = 3;      // "INCREASE_WEIGHT", "ADD_REP", "DELOAD"
+  double suggested_weight_kg = 4;
+  string message = 5;     // texte affiché dans le badge
+}
