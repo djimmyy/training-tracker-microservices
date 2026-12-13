@@ -71,10 +71,11 @@ def effort_confortable(session):
 def recommander(history):
     """Construit la recommandation à partir d'un ExerciseHistory."""
     # 1. Garder uniquement les séances qui contiennent au moins une série valide
-    sessions = [s for s in history.sessions if meilleur_1rm(s) > 0]
+    sessions = [s for s in history.performances if meilleur_1rm(s) > 0]
 
     if not sessions:
         return progression_pb2.Recommendation(
+            exercise_name=history.exercise_name,
             action="ADD_REP",
             message="Pas encore de séance enregistrée pour cet exercice.",
         )
@@ -87,6 +88,7 @@ def recommander(history):
     if detecter_stagnation(sessions):
         poids_deload = arrondir_2_5(poids * RATIO_DELOAD)
         return progression_pb2.Recommendation(
+            exercise_name=history.exercise_name,
             estimated_1rm=rm,
             plateau_detected=True,
             action="DELOAD",
@@ -99,6 +101,7 @@ def recommander(history):
     if effort_confortable(derniere):
         nouveau_poids = poids + INCREMENT_KG
         return progression_pb2.Recommendation(
+            exercise_name=history.exercise_name,
             estimated_1rm=rm,
             plateau_detected=False,
             action="INCREASE_WEIGHT",
@@ -108,6 +111,7 @@ def recommander(history):
 
     # 4. Sinon : même poids, une répétition de plus
     return progression_pb2.Recommendation(
+        exercise_name=history.exercise_name,
         estimated_1rm=rm,
         plateau_detected=False,
         action="ADD_REP",
