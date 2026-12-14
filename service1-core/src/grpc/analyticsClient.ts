@@ -18,13 +18,13 @@ export interface GrpcSet {
   reps: number;
   rpe: number;
 }
-export interface GrpcSession {
+export interface GrpcPerformance {
   date: string;
   sets: GrpcSet[];
 }
 export interface ExerciseHistory {
   exercise_name: string;
-  sessions: GrpcSession[];
+  performances: GrpcPerformance[];
 }
 export interface Recommendation {
   estimated_1rm: number;
@@ -32,6 +32,7 @@ export interface Recommendation {
   action: string;
   suggested_weight_kg: number;
   message: string;
+  exercise_name: string;
 }
 
 const packageDefinition = protoLoader.loadSync(PROTO_PATH, {
