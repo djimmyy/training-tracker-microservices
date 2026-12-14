@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import exercisesRouter from "./routes/exercises";
+import sessionsRouter from "./routes/sessions";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -12,6 +14,9 @@ app.use(express.json());  // transforme le corps JSON des requêtes en objet (re
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "core-api" });
 });
+
+app.use("/api/exercises", exercisesRouter);
+app.use("/api/sessions", sessionsRouter);
 
 app.listen(PORT, () => {
   console.log(`Service 1 démarré sur le port ${PORT}`);
