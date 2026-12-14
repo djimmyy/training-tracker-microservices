@@ -37,3 +37,12 @@ export interface Session {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface User {
+  id: string;
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+export type PublicUser = Omit<User, "passwordHash">;
