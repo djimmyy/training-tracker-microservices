@@ -3,23 +3,28 @@ syntax = "proto3";
 package progression;
 
 service ProgressionService {
+  // Recommandation pour UN exercice
   rpc GetRecommendation (ExerciseHistory) returns (Recommendation);
+  // Recommandations pour TOUS les exercices d'une séance, en un appel
+  rpc GetSessionRecommendations (SessionRequest) returns (SessionRecommendations);
 }
 
 message SetEntry {
-  double weight_kg = 1;
+  double weight_kg = 1;   // en kg
   int32 reps = 2;
-  int32 rpe = 3;          // effort perçu (1-10)
+  int32 rpe = 3;          // effort perçu 1-10, 0 = non renseigné
 }
 
-message Session {
+// Ce que l'utilisateur a fait sur UN exercice lors d'une séance donnée
+message ExercisePerformance {
   string date = 1;        // "2026-12-03"
   repeated SetEntry sets = 2;
 }
 
+// Historique d'UN exercice, de la plus ancienne à la plus récente
 message ExerciseHistory {
   string exercise_name = 1;
-  repeated Session sessions = 2;   // de la plus ancienne à la plus récente
+  repeated ExercisePerformance performances = 2;
 }
 
 message Recommendation {
@@ -27,5 +32,15 @@ message Recommendation {
   bool plateau_detected = 2;
   string action = 3;      // "INCREASE_WEIGHT", "ADD_REP", "DELOAD"
   double suggested_weight_kg = 4;
-  string message = 5;     // texte affiché dans le badge
+  string message = 5;
+  string exercise_name = 6;
+}
+
+// Une séance = un historique par exercice pratiqué ce jour-là
+message SessionRequest {
+  repeated ExerciseHistory exercises = 1;
+}
+
+message SessionRecommendations {
+  repeated Recommendation recommendations = 1;
 }
