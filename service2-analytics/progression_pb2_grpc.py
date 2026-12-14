@@ -39,13 +39,26 @@ class ProgressionServiceStub:
                 request_serializer=progression__pb2.ExerciseHistory.SerializeToString,
                 response_deserializer=progression__pb2.Recommendation.FromString,
                 _registered_method=True)
+        self.GetSessionRecommendations = channel.unary_unary(
+                '/progression.ProgressionService/GetSessionRecommendations',
+                request_serializer=progression__pb2.SessionRequest.SerializeToString,
+                response_deserializer=progression__pb2.SessionRecommendations.FromString,
+                _registered_method=True)
 
 
 class ProgressionServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def GetRecommendation(self, request, context):
-        """Missing associated documentation comment in .proto file."""
+        """Recommandation pour UN exercice
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetSessionRecommendations(self, request, context):
+        """Recommandations pour TOUS les exercices d'une séance, en un appel
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -57,6 +70,11 @@ def add_ProgressionServiceServicer_to_server(servicer, server):
                     servicer.GetRecommendation,
                     request_deserializer=progression__pb2.ExerciseHistory.FromString,
                     response_serializer=progression__pb2.Recommendation.SerializeToString,
+            ),
+            'GetSessionRecommendations': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetSessionRecommendations,
+                    request_deserializer=progression__pb2.SessionRequest.FromString,
+                    response_serializer=progression__pb2.SessionRecommendations.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -86,6 +104,33 @@ class ProgressionService:
             '/progression.ProgressionService/GetRecommendation',
             progression__pb2.ExerciseHistory.SerializeToString,
             progression__pb2.Recommendation.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetSessionRecommendations(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/progression.ProgressionService/GetSessionRecommendations',
+            progression__pb2.SessionRequest.SerializeToString,
+            progression__pb2.SessionRecommendations.FromString,
             options,
             channel_credentials,
             insecure,

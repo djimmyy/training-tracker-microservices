@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11progression.proto\x12\x0bprogression\"8\n\x08SetEntry\x12\x11\n\tweight_kg\x18\x01 \x01(\x01\x12\x0c\n\x04reps\x18\x02 \x01(\x05\x12\x0b\n\x03rpe\x18\x03 \x01(\x05\"<\n\x07Session\x12\x0c\n\x04\x64\x61te\x18\x01 \x01(\t\x12#\n\x04sets\x18\x02 \x03(\x0b\x32\x15.progression.SetEntry\"P\n\x0f\x45xerciseHistory\x12\x15\n\rexercise_name\x18\x01 \x01(\t\x12&\n\x08sessions\x18\x02 \x03(\x0b\x32\x14.progression.Session\"\x7f\n\x0eRecommendation\x12\x15\n\restimated_1rm\x18\x01 \x01(\x01\x12\x18\n\x10plateau_detected\x18\x02 \x01(\x08\x12\x0e\n\x06\x61\x63tion\x18\x03 \x01(\t\x12\x1b\n\x13suggested_weight_kg\x18\x04 \x01(\x01\x12\x0f\n\x07message\x18\x05 \x01(\t2d\n\x12ProgressionService\x12N\n\x11GetRecommendation\x12\x1c.progression.ExerciseHistory\x1a\x1b.progression.Recommendationb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11progression.proto\x12\x0bprogression\"8\n\x08SetEntry\x12\x11\n\tweight_kg\x18\x01 \x01(\x01\x12\x0c\n\x04reps\x18\x02 \x01(\x05\x12\x0b\n\x03rpe\x18\x03 \x01(\x05\"H\n\x13\x45xercisePerformance\x12\x0c\n\x04\x64\x61te\x18\x01 \x01(\t\x12#\n\x04sets\x18\x02 \x03(\x0b\x32\x15.progression.SetEntry\"`\n\x0f\x45xerciseHistory\x12\x15\n\rexercise_name\x18\x01 \x01(\t\x12\x36\n\x0cperformances\x18\x02 \x03(\x0b\x32 .progression.ExercisePerformance\"\x96\x01\n\x0eRecommendation\x12\x15\n\restimated_1rm\x18\x01 \x01(\x01\x12\x18\n\x10plateau_detected\x18\x02 \x01(\x08\x12\x0e\n\x06\x61\x63tion\x18\x03 \x01(\t\x12\x1b\n\x13suggested_weight_kg\x18\x04 \x01(\x01\x12\x0f\n\x07message\x18\x05 \x01(\t\x12\x15\n\rexercise_name\x18\x06 \x01(\t\"A\n\x0eSessionRequest\x12/\n\texercises\x18\x01 \x03(\x0b\x32\x1c.progression.ExerciseHistory\"N\n\x16SessionRecommendations\x12\x34\n\x0frecommendations\x18\x01 \x03(\x0b\x32\x1b.progression.Recommendation2\xc3\x01\n\x12ProgressionService\x12N\n\x11GetRecommendation\x12\x1c.progression.ExerciseHistory\x1a\x1b.progression.Recommendation\x12]\n\x19GetSessionRecommendations\x12\x1b.progression.SessionRequest\x1a#.progression.SessionRecommendationsb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,12 +33,16 @@ if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_SETENTRY']._serialized_start=34
   _globals['_SETENTRY']._serialized_end=90
-  _globals['_SESSION']._serialized_start=92
-  _globals['_SESSION']._serialized_end=152
-  _globals['_EXERCISEHISTORY']._serialized_start=154
-  _globals['_EXERCISEHISTORY']._serialized_end=234
-  _globals['_RECOMMENDATION']._serialized_start=236
-  _globals['_RECOMMENDATION']._serialized_end=363
-  _globals['_PROGRESSIONSERVICE']._serialized_start=365
-  _globals['_PROGRESSIONSERVICE']._serialized_end=465
+  _globals['_EXERCISEPERFORMANCE']._serialized_start=92
+  _globals['_EXERCISEPERFORMANCE']._serialized_end=164
+  _globals['_EXERCISEHISTORY']._serialized_start=166
+  _globals['_EXERCISEHISTORY']._serialized_end=262
+  _globals['_RECOMMENDATION']._serialized_start=265
+  _globals['_RECOMMENDATION']._serialized_end=415
+  _globals['_SESSIONREQUEST']._serialized_start=417
+  _globals['_SESSIONREQUEST']._serialized_end=482
+  _globals['_SESSIONRECOMMENDATIONS']._serialized_start=484
+  _globals['_SESSIONRECOMMENDATIONS']._serialized_end=562
+  _globals['_PROGRESSIONSERVICE']._serialized_start=565
+  _globals['_PROGRESSIONSERVICE']._serialized_end=760
 # @@protoc_insertion_point(module_scope)
