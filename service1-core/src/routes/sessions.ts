@@ -17,6 +17,7 @@ const setSchema = z.object({
 });
 
 const sessionSchema = z.object({
+  routineId: z.string().optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format attendu : AAAA-MM-JJ"),
   notes: z.string().max(500).optional(),
   exercises: z
@@ -48,7 +49,7 @@ function parseSessionBody(body: unknown, res: Response): store.SessionInput | nu
     exercises.push({ exerciseId: ex.exerciseId, exerciseName: catalogExercise.name, sets: ex.sets });
   }
 
-  return { date: parsed.data.date, notes: parsed.data.notes, exercises };
+  return { routineId: parsed.data.routineId, date: parsed.data.date, notes: parsed.data.notes, exercises };
 }
 
 // GET /api/sessions

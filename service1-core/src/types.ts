@@ -1,4 +1,3 @@
-// Un exercice du catalogue (format du fichier exercises.json)
 export interface CatalogExercise {
   id: string;
   name: string;
@@ -13,24 +12,23 @@ export interface CatalogExercise {
   images: string[]; // chemins relatifs, ex : "Barbell_Squat/0.jpg"
 }
 
-// Une série : 100 kg x 5 reps à RPE 8
 export interface SetEntry {
   weightKg: number;
   reps: number;
-  rpe?: number; // facultatif (le "?" veut dire optionnel)
+  rpe?: number; 
 }
 
 // Un exercice réalisé pendant une séance
 export interface SessionExercise {
-  exerciseId: string;   // référence vers le catalogue
-  exerciseName: string; // copie du nom, pour l'affichage
+  exerciseId: string;   
+  exerciseName: string; 
   sets: SetEntry[];
 }
 
-// Une séance = une date + plusieurs exercices
 export interface Session {
   id: string;
   userId: string;
+  routineId?: string;
   date: string; // "AAAA-MM-JJ"
   notes?: string;
   exercises: SessionExercise[];
@@ -46,3 +44,21 @@ export interface User {
 }
 
 export type PublicUser = Omit<User, "passwordHash">;
+
+export interface RoutineExercise {
+  exerciseId: string;
+  exerciseName: string;
+  targetSets: number;
+  targetReps: number;
+  targetWeightKg?: number; 
+}
+
+export interface Routine {
+  id: string;
+  userId: string;
+  name: string;
+  daysOfWeek: number[];
+  exercises: RoutineExercise[];
+  createdAt: string;
+  updatedAt: string;
+}

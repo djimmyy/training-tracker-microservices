@@ -6,14 +6,11 @@ const IMAGE_BASE_URL =
   process.env.EXERCISE_IMAGE_BASE_URL ??
   "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 
-// Lecture du fichier une seule fois, au démarrage du service
 const raw = fs.readFileSync(path.join(__dirname, "..", "data", "exercises.json"), "utf-8");
 const exercises: CatalogExercise[] = JSON.parse(raw);
 
-// Index par id pour retrouver un exercice instantanément
 const byId = new Map(exercises.map((e) => [e.id, e]));
 
-// Ajoute les URLs complètes des images
 function withImageUrls(e: CatalogExercise) {
   return { ...e, imageUrls: e.images.map((img) => IMAGE_BASE_URL + img) };
 }
