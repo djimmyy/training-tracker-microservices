@@ -3,11 +3,11 @@ import { z } from "zod";
 import { getExerciseById } from "../catalog";
 import * as store from "../store/memoryStore";
 import { SessionExercise } from "../types";
+import { requireAuth } from "../middleware/auth";
 
 const router = Router();
 
-// TEMPORAIRE : remplacé par l'utilisateur connecté à la leçon 3
-const DEMO_USER_ID = "demo-user";
+router.use(requireAuth);
 
 // Règles de validation du corps de la requête
 const setSchema = z.object({
@@ -52,13 +52,13 @@ function parseSessionBody(body: unknown, res: Response): store.SessionInput | nu
 }
 
 // GET /api/sessions
-router.get("/", (_req, res) => {
-  res.json(store.listSessions(DEMO_USER_ID));
+router.get("/", (req, res) => {
+  res.json(store.listSessions(req.userId!));
 });
 
 // GET /api/sessions/:id
 router.get("/:id", (req, res) => {
-  const session = store.getSession(DEMO_USER_ID, req.params.id);
+  const session = store.getSession(req.userId!, req.params.id);
   if (!session) {
     res.status(404).json({ error: "Séance introuvable" });
     return;
@@ -70,14 +70,14 @@ router.get("/:id", (req, res) => {
 router.post("/", (req, res) => {
   const input = parseSessionBody(req.body, res);
   if (!input) return;
-  res.status(201).json(store.createSession(DEMO_USER_ID, input));
+  res.status(201).json(store.createSession(req.userId!, input));
 });
 
 // PUT /api/sessions/:id
 router.put("/:id", (req, res) => {
   const input = parseSessionBody(req.body, res);
   if (!input) return;
-  const session = store.updateSession(DEMO_USER_ID, req.params.id, input);
+  const session = store.updateSession(req.userId!, req.params.id, input);
   if (!session) {
     res.status(404).json({ error: "Séance introuvable" });
     return;
@@ -87,7 +87,7 @@ router.put("/:id", (req, res) => {
 
 // DELETE /api/sessions/:id
 router.delete("/:id", (req, res) => {
-  const deleted = store.deleteSession(DEMO_USER_ID, req.params.id);
+  const deleted = store.deleteSession(req.userId!, req.params.id);
   if (!deleted) {
     res.status(404).json({ error: "Séance introuvable" });
     return;

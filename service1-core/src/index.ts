@@ -2,19 +2,21 @@ import express from "express";
 import cors from "cors";
 import exercisesRouter from "./routes/exercises";
 import sessionsRouter from "./routes/sessions";
+import authRouter from "./routes/auth";
+import exportsRouter from "./routes/exports";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-// Middlewares : ils s'exécutent sur chaque requête, avant les routes
-app.use(cors());          // autorise les appels depuis le front
-app.use(express.json());  // transforme le corps JSON des requêtes en objet (req.body)
+app.use(cors());
+app.use(express.json());
 
-// Route de santé : utilisée pour vérifier que le service tourne (et par Kubernetes plus tard)
+app.use("/api/exports", exportsRouter);
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "core-api" });
 });
 
+app.use("/api/auth", authRouter);
 app.use("/api/exercises", exercisesRouter);
 app.use("/api/sessions", sessionsRouter);
 

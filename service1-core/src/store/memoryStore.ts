@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { Session, SessionExercise } from "../types";
+import { Session, SessionExercise, SetEntry } from "../types";
 
 export interface SessionInput {
   date: string;
@@ -39,4 +39,20 @@ export function deleteSession(userId: string, id: string): boolean {
   if (index === -1) return false;
   sessions.splice(index, 1);
   return true;
+}
+
+// Historique d'un exercice pour un utilisateur : de la plus ancienne à la plus récente séance
+export function getExerciseHistory(
+  userId: string,
+  exerciseId: string
+): { date: string; sets: SetEntry[] }[] {
+  return sessions
+    .filter((s) => s.userId === userId)
+    .sort((a, b) => a.date.localeCompare(b.date)) // ordre CHRONOLOGIQUE (exigé par le proto)
+    .map((s) => ({
+      date: s.date,
+      // toutes les séries de cet exercice dans la séance (au cas où il apparaît 2 fois)
+      sets: s.exercises.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets),
+    }))
+    .filter((h) => h.sets.length > 0); // on ne garde que les séances qui contiennent l'exercice
 }

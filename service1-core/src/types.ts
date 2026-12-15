@@ -31,9 +31,18 @@ export interface SessionExercise {
 export interface Session {
   id: string;
   userId: string;
-  date: string; // "2026-12-10"
+  date: string; // "AAAA-MM-JJ"
   notes?: string;
   exercises: SessionExercise[];
   createdAt: string;
   updatedAt: string;
 }
+
+export interface User {
+  id: string;
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+export type PublicUser = Omit<User, "passwordHash">;
