@@ -91,13 +91,21 @@ def traiter_evenement(r, champs):
 
 def connecter():
     """Se connecte à Redis en réessayant (Redis ou le proxy Istio peuvent démarrer après nous)."""
-    r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+    r = redis.Redis(
+        host=REDIS_HOST,
+        port=REDIS_PORT,
+        decode_responses=True,
+        socket_timeout=15,          # plus long que l'attente de XREADGROUP (5 s)
+        socket_connect_timeout=5,
+        socket_keepalive=True,
+        health_check_interval=30,   # vérifie la connexion avant de la réutiliser
+    )
     while True:
         try:
             r.ping()
             logger.info("Connecté à Redis sur %s:%s", REDIS_HOST, REDIS_PORT)
             return r
-        except redis.exceptions.ConnectionError:
+        except (redis.exceptions.ConnectionError, redis.exceptions.TimeoutError):
             logger.warning("Redis indisponible, nouvelle tentative dans 3 s…")
             time.sleep(3)
 
@@ -139,9 +147,18 @@ def main():
     while True:
         try:
             lire_et_traiter(r, ">", block=5000)
-        except redis.exceptions.ConnectionError:
+        except (redis.exceptions.ConnectionError, redis.exceptions.TimeoutError):
             logger.warning("Connexion à Redis perdue, reconnexion…")
+            time.sleep(3)
             r = connecter()
+            creer_groupe(r)
+        except redis.exceptions.ResponseError as e:
+            if "NOGROUP" in str(e):
+                # Redis a redémarré et a perdu le groupe (pas de disque) : on le recrée
+                logger.warning("Groupe de consommateurs perdu, recréation…")
+                creer_groupe(r)
+            else:
+                raise
 
 
 if __name__ == "__main__":

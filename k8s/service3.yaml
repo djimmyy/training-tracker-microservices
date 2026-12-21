@@ -15,7 +15,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: service3-notifications
-          image: djimmyyy/service3-notifications:v1
+          image: djimmyyy/service3-notifications:v3
           env:
             - name: REDIS_HOST
               value: redis
