@@ -1,0 +1,31 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service1-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service1-core
+  template:
+    metadata:
+      labels:
+        app: service1-core
+    spec:
+      containers:
+        - name: service1-core
+          image: nginx
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service1-core
+spec:
+  selector:
+    app: service1-core
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 80

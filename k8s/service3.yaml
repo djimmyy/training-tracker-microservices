@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service3-notifications
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service3-notifications
+  template:
+    metadata:
+      labels:
+        app: service3-notifications
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: service3-notifications
+          image: djimmyyy/service3-notifications:v3
+          env:
+            - name: REDIS_HOST
+              value: redis
+            - name: REDIS_PORT
+              value: "6379"
