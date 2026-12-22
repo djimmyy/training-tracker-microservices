@@ -20,13 +20,13 @@ router.post("/register", async (req, res) => {
   }
 
   const email = parsed.data.email.toLowerCase();
-  if (users.findUserByEmail(email)) {
+  if (await users.findUserByEmail(email)) {
     res.status(409).json({ error: "Cet email est déjà utilisé" });
     return;
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 10);
-  const user = users.createUser(email, passwordHash);
+  const user = await users.createUser(email, passwordHash);
 
   res.status(201).json({ token: signToken(user.id), user: users.toPublicUser(user) });
 });
@@ -39,7 +39,7 @@ router.post("/login", async (req, res) => {
     return;
   }
 
-  const user = users.findUserByEmail(parsed.data.email.toLowerCase());
+  const user = await users.findUserByEmail(parsed.data.email.toLowerCase());
   const valid = user && (await bcrypt.compare(parsed.data.password, user.passwordHash));
 
   if (!user || !valid) {
@@ -52,8 +52,8 @@ router.post("/login", async (req, res) => {
 });
 
 // GET /api/auth/me : qui suis-je ?
-router.get("/me", requireAuth, (req, res) => {
-  const user = users.findUserById(req.userId!);
+router.get("/me", requireAuth, async (req, res) => {
+  const user = await users.findUserById(req.userId!);
   if (!user) {
     res.status(404).json({ error: "Utilisateur introuvable" });
     return;

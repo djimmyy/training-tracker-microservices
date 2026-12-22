@@ -53,13 +53,13 @@ function parseSessionBody(body: unknown, res: Response): store.SessionInput | nu
 }
 
 // GET /api/sessions
-router.get("/", (req, res) => {
-  res.json(store.listSessions(req.userId!));
+router.get("/", async (req, res) => {
+  res.json(await store.listSessions(req.userId!));
 });
 
 // GET /api/sessions/:id
-router.get("/:id", (req, res) => {
-  const session = store.getSession(req.userId!, req.params.id);
+router.get("/:id", async (req, res) => {
+  const session = await store.getSession(req.userId!, req.params.id);
   if (!session) {
     res.status(404).json({ error: "Séance introuvable" });
     return;
@@ -68,17 +68,17 @@ router.get("/:id", (req, res) => {
 });
 
 // POST /api/sessions
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const input = parseSessionBody(req.body, res);
   if (!input) return;
-  res.status(201).json(store.createSession(req.userId!, input));
+  res.status(201).json(await store.createSession(req.userId!, input));
 });
 
 // PUT /api/sessions/:id
-router.put("/:id", (req, res) => {
+router.put("/:id", async (req, res) => {
   const input = parseSessionBody(req.body, res);
   if (!input) return;
-  const session = store.updateSession(req.userId!, req.params.id, input);
+  const session = await store.updateSession(req.userId!, req.params.id, input);
   if (!session) {
     res.status(404).json({ error: "Séance introuvable" });
     return;
@@ -87,8 +87,8 @@ router.put("/:id", (req, res) => {
 });
 
 // DELETE /api/sessions/:id
-router.delete("/:id", (req, res) => {
-  const deleted = store.deleteSession(req.userId!, req.params.id);
+router.delete("/:id", async (req, res) => {
+  const deleted = await store.deleteSession(req.userId!, req.params.id);
   if (!deleted) {
     res.status(404).json({ error: "Séance introuvable" });
     return;

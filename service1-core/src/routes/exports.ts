@@ -20,7 +20,7 @@ router.post("/", async (req, res) => {
     return;
   }
 
-  const sessions = store.listSessions(req.userId!);
+  const sessions = await store.listSessions(req.userId!);
   if (sessions.length === 0) {
     res.status(400).json({ error: "Aucune séance à exporter" });
     return;

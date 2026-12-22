@@ -1,0 +1,76 @@
+generator client {
+  provider      = "prisma-client-js"
+  // Permet de tourner sur ton Mac ET dans Docker Alpine (amd64 + arm64)
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  routines     Routine[]
+}
+
+model Routine {
+  id         String            @id @default(uuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  daysOfWeek Int[]
+  exercises  RoutineExercise[]
+  sessions   Session[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+}
+
+model RoutineExercise {
+  id             String  @id @default(uuid())
+  routineId      String
+  routine        Routine @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  exerciseId     String
+  exerciseName   String
+  targetSets     Int
+  targetReps     Int
+  targetWeightKg Float?
+  order          Int
+}
+
+model Session {
+  id        String            @id @default(uuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  routineId String?
+  routine   Routine?          @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  date      String
+  notes     String?
+  exercises SessionExercise[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model SessionExercise {
+  id           String     @id @default(uuid())
+  sessionId    String
+  session      Session    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseId   String
+  exerciseName String
+  order        Int
+  sets         SetEntry[]
+}
+
+model SetEntry {
+  id                String          @id @default(uuid())
+  sessionExerciseId String
+  sessionExercise   SessionExercise @relation(fields: [sessionExerciseId], references: [id], onDelete: Cascade)
+  weightKg          Float
+  reps              Int
+  rpe               Int?
+  order             Int
+}

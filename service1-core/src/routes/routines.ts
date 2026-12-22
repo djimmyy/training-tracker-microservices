@@ -50,12 +50,12 @@ function parseRoutineBody(body: unknown, res: Response): store.RoutineInput | nu
   return { name: parsed.data.name, daysOfWeek, exercises };
 }
 
-router.get("/", (req, res) => {
-  res.json(store.listRoutines(req.userId!));
+router.get("/", async (req, res) => {
+  res.json(await store.listRoutines(req.userId!));
 });
 
-router.get("/next", (req, res) => {
-  const next = store.getNextRoutine(req.userId!);
+router.get("/next", async (req, res) => {
+  const next = await store.getNextRoutine(req.userId!);
   if (!next) {
     res.status(404).json({ error: "Aucune routine planifiée" });
     return;
@@ -63,8 +63,8 @@ router.get("/next", (req, res) => {
   res.json(next);
 });
 
-router.get("/:id", (req, res) => {
-  const routine = store.getRoutine(req.userId!, String(req.params.id));
+router.get("/:id", async (req, res) => {
+  const routine = await store.getRoutine(req.userId!, String(req.params.id));
   if (!routine) {
     res.status(404).json({ error: "Routine introuvable" });
     return;
@@ -72,16 +72,16 @@ router.get("/:id", (req, res) => {
   res.json(routine);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const input = parseRoutineBody(req.body, res);
   if (!input) return;
-  res.status(201).json(store.createRoutine(req.userId!, input));
+  res.status(201).json(await store.createRoutine(req.userId!, input));
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", async (req, res) => {
   const input = parseRoutineBody(req.body, res);
   if (!input) return;
-  const routine = store.updateRoutine(req.userId!, String(req.params.id), input);
+  const routine = await store.updateRoutine(req.userId!, String(req.params.id), input);
   if (!routine) {
     res.status(404).json({ error: "Routine introuvable" });
     return;
@@ -89,8 +89,8 @@ router.put("/:id", (req, res) => {
   res.json(routine);
 });
 
-router.delete("/:id", (req, res) => {
-  const deleted = store.deleteRoutine(req.userId!, String(req.params.id));
+router.delete("/:id", async (req, res) => {
+  const deleted = await store.deleteRoutine(req.userId!, String(req.params.id));
   if (!deleted) {
     res.status(404).json({ error: "Routine introuvable" });
     return;
