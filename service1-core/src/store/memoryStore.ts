@@ -5,6 +5,7 @@ export interface SessionInput {
   date: string;
   notes?: string;
   exercises: SessionExercise[];
+  routineId?: string;
 }
 
 // "Base de données" temporaire : un simple tableau en mémoire

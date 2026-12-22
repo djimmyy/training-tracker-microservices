@@ -1,0 +1,9 @@
+.git
+node_modules
+dist
+venv
+.venv
+__pycache__
+service1-core/exports
+test.csv
+.env
