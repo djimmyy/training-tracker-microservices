@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import { z } from "zod";
 import { getExerciseById } from "../catalog";
 import * as store from "../store/memoryStore";
+import * as routineStore from "../store/routineStore";
 import { SessionExercise } from "../types";
 import { requireAuth } from "../middleware/auth";
 
@@ -30,13 +31,25 @@ const sessionSchema = z.object({
     .min(1),
 });
 
-// Valide le body + vérifie que les exercices existent dans le catalogue.
+// Valide le body + vérifie que les exercices (et la routine éventuelle) existent.
 // Renvoie les données propres, ou null (et la réponse d'erreur est déjà envoyée).
-function parseSessionBody(body: unknown, res: Response): store.SessionInput | null {
+async function parseSessionBody(
+  userId: string,
+  body: unknown,
+  res: Response
+): Promise<store.SessionInput | null> {
   const parsed = sessionSchema.safeParse(body);
   if (!parsed.success) {
     res.status(400).json({ error: "Données invalides", details: parsed.error.issues });
     return null;
+  }
+
+  if (parsed.data.routineId) {
+    const routine = await routineStore.getRoutine(userId, parsed.data.routineId);
+    if (!routine) {
+      res.status(400).json({ error: "Routine introuvable" });
+      return null;
+    }
   }
 
   const exercises: SessionExercise[] = [];
@@ -69,14 +82,14 @@ router.get("/:id", async (req, res) => {
 
 // POST /api/sessions
 router.post("/", async (req, res) => {
-  const input = parseSessionBody(req.body, res);
+  const input = await parseSessionBody(req.userId!, req.body, res);
   if (!input) return;
   res.status(201).json(await store.createSession(req.userId!, input));
 });
 
 // PUT /api/sessions/:id
 router.put("/:id", async (req, res) => {
-  const input = parseSessionBody(req.body, res);
+  const input = await parseSessionBody(req.userId!, req.body, res);
   if (!input) return;
   const session = await store.updateSession(req.userId!, req.params.id, input);
   if (!session) {
