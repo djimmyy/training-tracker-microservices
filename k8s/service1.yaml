@@ -23,6 +23,7 @@ spec:
       labels:
         app: service1-core
     spec:
+      serviceAccountName: service1-core-sa
       securityContext:
         fsGroup: 1000
       containers:
