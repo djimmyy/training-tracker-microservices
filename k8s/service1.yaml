@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service1-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service1-core
+  template:
+    metadata:
+      labels:
+        app: service1-core
+    spec:
+      containers:
+        - name: service1-core
+          image: achrafsg/service1-core:v1
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: NODE_ENV
+              value: "production"
+            - name: ANALYTICS_ADDR
+              value: "service2-analytics:50051"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: service1-secrets
+                  key: jwt-secret
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service1-core
+spec:
+  selector:
+    app: service1-core
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 3000

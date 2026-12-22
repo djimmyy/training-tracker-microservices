@@ -1,0 +1,101 @@
+import { Router, Response } from "express";
+import { z } from "zod";
+import { getExerciseById } from "../catalog";
+import { requireAuth } from "../middleware/auth";
+import * as store from "../store/routineStore";
+import { RoutineExercise } from "../types";
+
+const router = Router();
+router.use(requireAuth);
+
+const routineExerciseSchema = z.object({
+  exerciseId: z.string(),
+  targetSets: z.number().int().min(1).max(30),
+  targetReps: z.number().int().min(1).max(100),
+  targetWeightKg: z.number().min(0).optional(),
+});
+
+const routineSchema = z.object({
+  name: z.string().trim().min(1, "Nom requis").max(80),
+  daysOfWeek: z.array(z.number().int().min(1).max(7)).min(1, "Choisis au moins un jour"),
+  exercises: z.array(routineExerciseSchema).min(1, "Ajoute au moins un exercice"),
+});
+
+function parseRoutineBody(body: unknown, res: Response): store.RoutineInput | null {
+  const parsed = routineSchema.safeParse(body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Données invalides", details: parsed.error.issues });
+    return null;
+  }
+
+  const exercises: RoutineExercise[] = [];
+  for (const ex of parsed.data.exercises) {
+    const catalogExercise = getExerciseById(ex.exerciseId);
+    if (!catalogExercise) {
+      res.status(400).json({ error: `Exercice inconnu : ${ex.exerciseId}` });
+      return null;
+    }
+    exercises.push({
+      exerciseId: ex.exerciseId,
+      exerciseName: catalogExercise.name,
+      targetSets: ex.targetSets,
+      targetReps: ex.targetReps,
+      targetWeightKg: ex.targetWeightKg,
+    });
+  }
+
+  // On enlève les doublons et on trie les jours (ex: [4, 1, 1] -> [1, 4])
+  const daysOfWeek = [...new Set(parsed.data.daysOfWeek)].sort((a, b) => a - b);
+
+  return { name: parsed.data.name, daysOfWeek, exercises };
+}
+
+router.get("/", (req, res) => {
+  res.json(store.listRoutines(req.userId!));
+});
+
+router.get("/next", (req, res) => {
+  const next = store.getNextRoutine(req.userId!);
+  if (!next) {
+    res.status(404).json({ error: "Aucune routine planifiée" });
+    return;
+  }
+  res.json(next);
+});
+
+router.get("/:id", (req, res) => {
+  const routine = store.getRoutine(req.userId!, String(req.params.id));
+  if (!routine) {
+    res.status(404).json({ error: "Routine introuvable" });
+    return;
+  }
+  res.json(routine);
+});
+
+router.post("/", (req, res) => {
+  const input = parseRoutineBody(req.body, res);
+  if (!input) return;
+  res.status(201).json(store.createRoutine(req.userId!, input));
+});
+
+router.put("/:id", (req, res) => {
+  const input = parseRoutineBody(req.body, res);
+  if (!input) return;
+  const routine = store.updateRoutine(req.userId!, String(req.params.id), input);
+  if (!routine) {
+    res.status(404).json({ error: "Routine introuvable" });
+    return;
+  }
+  res.json(routine);
+});
+
+router.delete("/:id", (req, res) => {
+  const deleted = store.deleteRoutine(req.userId!, String(req.params.id));
+  if (!deleted) {
+    res.status(404).json({ error: "Routine introuvable" });
+    return;
+  }
+  res.status(204).send();
+});
+
+export default router;
