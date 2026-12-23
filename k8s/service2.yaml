@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: service2-analytics
-          image: djimmyyy/service2-analytics:v1
+          image: djimmyyy/service2-analytics:v2
           ports:
             - containerPort: 50051
 ---
