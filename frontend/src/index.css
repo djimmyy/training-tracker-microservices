@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  /* Beige / Sand surfaces */
+  --color-sand-50: #faf7f2;
+  --color-sand-100: #f3ede2;
+  --color-sand-200: #e6ddd0;
+  --color-sand-300: #d5c8b6;
+
+  /* Fresh sage / botanical greens */
+  --color-sage-50: #f1f7f2;
+  --color-sage-100: #dfeee2;
+  --color-sage-200: #c0dec6;
+  --color-forest-600: #5c946e;
+  --color-forest-700: #467d59;
+  --color-forest-800: #386648;
+  --color-forest-950: #1f2e24;
+
+  /* Warm accents */
+  --color-terracotta-50: #fdf3ec;
+  --color-terracotta-200: #f2cfb5;
+  --color-terracotta-700: #a85225;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-sand-50);
+  color: var(--color-forest-950);
+}
+
+/* Native modal dialog: prevent scroll chaining to the background page */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(26, 36, 30, 0.42);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

@@ -17,7 +17,7 @@ const routineExerciseSchema = z.object({
 
 const routineSchema = z.object({
   name: z.string().trim().min(1, "Nom requis").max(80),
-  daysOfWeek: z.array(z.number().int().min(1).max(7)).min(1, "Choisis au moins un jour"),
+  daysOfWeek: z.array(z.number().int().min(1).max(7)).default([]),
   exercises: z.array(routineExerciseSchema).min(1, "Ajoute au moins un exercice"),
 });
 
@@ -72,16 +72,45 @@ router.get("/:id", async (req, res) => {
   res.json(routine);
 });
 
+const DAY_NAMES: Record<number, string> = {
+  1: "lundi",
+  2: "mardi",
+  3: "mercredi",
+  4: "jeudi",
+  5: "vendredi",
+  6: "samedi",
+  7: "dimanche",
+};
+
 router.post("/", async (req, res) => {
   const input = parseRoutineBody(req.body, res);
   if (!input) return;
+
+  const conflict = await store.findDayConflict(req.userId!, input.daysOfWeek);
+  if (conflict) {
+    res.status(409).json({
+      error: `Le ${DAY_NAMES[conflict.day]} est déjà attribué au plan « ${conflict.routineName} »`,
+    });
+    return;
+  }
+
   res.status(201).json(await store.createRoutine(req.userId!, input));
 });
 
 router.put("/:id", async (req, res) => {
   const input = parseRoutineBody(req.body, res);
   if (!input) return;
-  const routine = await store.updateRoutine(req.userId!, String(req.params.id), input);
+
+  const id = String(req.params.id);
+  const conflict = await store.findDayConflict(req.userId!, input.daysOfWeek, id);
+  if (conflict) {
+    res.status(409).json({
+      error: `Le ${DAY_NAMES[conflict.day]} est déjà attribué au plan « ${conflict.routineName} »`,
+    });
+    return;
+  }
+
+  const routine = await store.updateRoutine(req.userId!, id, input);
   if (!routine) {
     res.status(404).json({ error: "Routine introuvable" });
     return;

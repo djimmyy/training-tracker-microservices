@@ -28,7 +28,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: service1-core
-          image: achrafsg/service1-core:v2
+          image: achrafsg/service1-core:v4
           ports:
             - containerPort: 3000
           env:

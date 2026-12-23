@@ -31,3 +31,11 @@ spec:
             host: service1-core
             port:
               number: 8000
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: frontend
+            port:
+              number: 80

@@ -102,6 +102,28 @@ export async function deleteRoutine(userId: string, id: string): Promise<boolean
   return res.count > 0;
 }
 
+// Vérifie si un des jours demandés est déjà pris par un autre plan de l'utilisateur
+export async function findDayConflict(
+  userId: string,
+  daysOfWeek: number[],
+  excludeRoutineId?: string
+): Promise<{ day: number; routineName: string } | null> {
+  if (daysOfWeek.length === 0) return null;
+  const others = await prisma.routine.findMany({
+    where: {
+      userId,
+      ...(excludeRoutineId ? { id: { not: excludeRoutineId } } : {}),
+    },
+    select: { name: true, daysOfWeek: true },
+  });
+
+  for (const day of daysOfWeek) {
+    const conflict = others.find((r) => r.daysOfWeek.includes(day));
+    if (conflict) return { day, routineName: conflict.name };
+  }
+  return null;
+}
+
 export async function getNextRoutine(
   userId: string,
   fromDate = new Date()
