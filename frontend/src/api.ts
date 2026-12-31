@@ -5,6 +5,7 @@ import type {
   CatalogSearchResponse,
   ExportFileInfo,
   NextRoutineResponse,
+  NotificationItem,
   Recommendation,
   Routine,
   Session,
@@ -157,6 +158,12 @@ export const api = {
 
   deleteRoutine: (id: string) =>
     request<void>(`/api/routines/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+  // Notifications (Service 3 via Service 1)
+  listNotifications: () => request<NotificationItem[]>("/api/notifications"),
+
+  clearNotifications: () =>
+    request<void>("/api/notifications", { method: "DELETE" }),
 
   // Exports
   listExports: () => request<ExportFileInfo[]>("/api/exports"),

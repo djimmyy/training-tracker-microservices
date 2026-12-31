@@ -129,18 +129,43 @@ export async function getNextRoutine(
   fromDate = new Date()
 ): Promise<{ routine: Routine; dayOfWeek: number; daysUntil: number } | null> {
   const userRoutines = await listRoutines(userId);
-  if (userRoutines.length === 0) return null;
-
   const today = fromDate.getDay() === 0 ? 7 : fromDate.getDay();
-  let best: { routine: Routine; dayOfWeek: number; daysUntil: number } | null = null;
 
+  // Toutes les occurrences planifiées sur les 7 prochains jours, triées par proximité
+  const upcoming: { routine: Routine; dayOfWeek: number; daysUntil: number }[] = [];
   for (const routine of userRoutines) {
     for (const day of routine.daysOfWeek) {
-      const daysUntil = (day - today + 7) % 7;
-      if (!best || daysUntil < best.daysUntil) {
-        best = { routine, dayOfWeek: day, daysUntil };
-      }
+      upcoming.push({ routine, dayOfWeek: day, daysUntil: (day - today + 7) % 7 });
     }
   }
-  return best;
+  if (upcoming.length === 0) return null;
+  upcoming.sort((a, b) => a.daysUntil - b.daysUntil);
+
+  // Séances déjà validées aujourd'hui (ou datées à venir) liées à une routine :
+  // si l'utilisateur a déjà fait sa routine prévue aujourd'hui ou en avance, on passe à la suivante
+  const todayStr = fromDate.toISOString().slice(0, 10);
+  const doneSessions = await prisma.session.findMany({
+    where: { userId, routineId: { not: null }, date: { gte: todayStr } },
+    select: { routineId: true },
+  });
+
+  const doneCountByRoutine = new Map<string, number>();
+  for (const s of doneSessions) {
+    if (s.routineId) {
+      doneCountByRoutine.set(s.routineId, (doneCountByRoutine.get(s.routineId) ?? 0) + 1);
+    }
+  }
+
+  for (const candidate of upcoming) {
+    const remainingDone = doneCountByRoutine.get(candidate.routine.id) ?? 0;
+    if (remainingDone > 0) {
+      doneCountByRoutine.set(candidate.routine.id, remainingDone - 1);
+      continue; // déjà faite -> on passe à la séance d'après
+    }
+    return candidate;
+  }
+
+  // Toutes les routines des 7 prochains jours ont déjà été validées -> semaine suivante (+7 jours)
+  const first = upcoming[0];
+  return { ...first, daysUntil: first.daysUntil + 7 };
 }

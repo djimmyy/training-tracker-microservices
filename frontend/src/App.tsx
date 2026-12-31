@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, Dumbbell, History, LayoutDashboard, LogOut, PlusCircle } from "lucide-react";
+import { Bell, CalendarDays, Dumbbell, History, LayoutDashboard, LogOut, PlusCircle } from "lucide-react";
 import { api, getStoredToken, setStoredToken } from "./api";
-import type { NextRoutineResponse, Routine, Session, User } from "./types";
+import type { NextRoutineResponse, NotificationItem, Routine, Session, User } from "./types";
 import { AuthPage } from "./components/AuthPage";
 import { DashboardPage } from "./components/DashboardPage";
 import { NewSessionPage } from "./components/NewSessionPage";
@@ -25,12 +25,18 @@ export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [nextRoutine, setNextRoutine] = useState<NextRoutineResponse | null>(null);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [selectedRoutineForLog, setSelectedRoutineForLog] = useState<Routine | null>(null);
 
   const loadAppData = useCallback(async () => {
-    const [s, r] = await Promise.all([api.listSessions(), api.listRoutines()]);
+    const [s, r, notifs] = await Promise.all([
+      api.listSessions(),
+      api.listRoutines(),
+      api.listNotifications().catch(() => [] as NotificationItem[]),
+    ]);
     setSessions(s);
     setRoutines(r);
+    setNotifications(notifs);
     try {
       setNextRoutine(await api.getNextRoutine());
     } catch {
@@ -69,7 +75,13 @@ export default function App() {
     setSessions([]);
     setRoutines([]);
     setNextRoutine(null);
+    setNotifications([]);
     setTab("dashboard");
+  }
+
+  async function handleClearNotifications() {
+    await api.clearNotifications().catch(() => {});
+    setNotifications([]);
   }
 
   function handleStartRoutine(routine: Routine) {
@@ -129,6 +141,19 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-3">
+            {notifications.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setTab("dashboard")}
+                aria-label={`${notifications.length} notification(s)`}
+                className="relative inline-flex items-center justify-center rounded-xl border border-sage-200 bg-sage-50 p-2 text-forest-800 hover:bg-sage-100 cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-forest-700 px-1 text-[10px] font-semibold text-white">
+                  {notifications.length}
+                </span>
+              </button>
+            )}
             <span className="hidden sm:inline text-xs text-stone-500 truncate max-w-44">
               {user.email}
             </span>
@@ -176,6 +201,8 @@ export default function App() {
           <DashboardPage
             sessions={sessions}
             nextRoutine={nextRoutine}
+            notifications={notifications}
+            onClearNotifications={handleClearNotifications}
             onStartRoutine={handleStartRoutine}
             onGoToLog={() => {
               setSelectedRoutineForLog(null);
@@ -192,6 +219,10 @@ export default function App() {
             onSessionCreated={() => {
               setSelectedRoutineForLog(null);
               loadAppData().catch(() => {});
+              // Re-récupère les notifications après ~1,2 s le temps que Service 3 traite le stream Redis
+              setTimeout(() => {
+                api.listNotifications().then(setNotifications).catch(() => {});
+              }, 1200);
               setTab("dashboard");
             }}
           />

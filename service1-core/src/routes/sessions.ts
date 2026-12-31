@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getExerciseById } from "../catalog";
 import * as store from "../store/memoryStore";
 import * as routineStore from "../store/routineStore";
+import { publishSessionCreated } from "../redis/notificationClient";
 import { SessionExercise } from "../types";
 import { requireAuth } from "../middleware/auth";
 
@@ -84,7 +85,15 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
   const input = await parseSessionBody(req.userId!, req.body, res);
   if (!input) return;
-  res.status(201).json(await store.createSession(req.userId!, input));
+
+  const session = await store.createSession(req.userId!, input);
+
+  // Calcule l'objectif hebdomadaire (nombre de jours planifiés dans les routines) et publie vers Redis / Service 3
+  const routines = await routineStore.listRoutines(req.userId!);
+  const weeklyGoalDays = new Set(routines.flatMap((r) => r.daysOfWeek)).size;
+  void publishSessionCreated(session, weeklyGoalDays);
+
+  res.status(201).json(session);
 });
 
 // PUT /api/sessions/:id

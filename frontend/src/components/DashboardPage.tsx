@@ -13,18 +13,22 @@ import {
 import {
   AlertTriangle,
   ArrowRight,
+  Bell,
   Calendar,
   Download,
   FileSpreadsheet,
   FileJson,
   Sparkles,
+  Target,
   TrendingUp,
+  Trophy,
 } from "lucide-react";
 import { api, ApiError } from "../api";
 import {
   DAY_LABELS,
   type ExportFileInfo,
   type NextRoutineResponse,
+  type NotificationItem,
   type Recommendation,
   type Routine,
   type Session,
@@ -33,6 +37,8 @@ import {
 interface DashboardPageProps {
   sessions: Session[];
   nextRoutine: NextRoutineResponse | null;
+  notifications: NotificationItem[];
+  onClearNotifications: () => void;
   onStartRoutine: (routine: Routine) => void;
   onGoToLog: () => void;
   onGoToRoutines: () => void;
@@ -63,6 +69,8 @@ const ACTION_BADGE: Record<string, { label: string; tone: string }> = {
 export function DashboardPage({
   sessions,
   nextRoutine,
+  notifications,
+  onClearNotifications,
   onStartRoutine,
   onGoToLog,
   onGoToRoutines,
@@ -275,6 +283,57 @@ export function DashboardPage({
           </button>
         </div>
       </section>
+
+      {/* Notifications (records & objectifs hebdomadaires) */}
+      {notifications.length > 0 && (
+        <section className="rounded-2xl border border-sage-200 bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-forest-950">
+              <Bell className="h-4.5 w-4.5 text-forest-700" />
+              Notifications
+              <span className="rounded-full bg-sage-100 px-2 py-0.5 text-xs font-medium text-forest-800">
+                {notifications.length}
+              </span>
+            </h2>
+            <button
+              type="button"
+              onClick={onClearNotifications}
+              className="text-xs font-medium text-stone-500 hover:text-forest-950 cursor-pointer"
+            >
+              Tout effacer
+            </button>
+          </div>
+
+          <ul className="space-y-2">
+            {notifications.slice(0, 5).map((n, idx) => {
+              const isRecord = n.type === "RECORD";
+              const isGoal = n.type === "OBJECTIF";
+              return (
+                <li
+                  key={`${n.createdAt}-${idx}`}
+                  className="flex items-start gap-3 rounded-xl border border-sand-200 bg-sand-50/60 px-3.5 py-2.5"
+                >
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage-100 text-forest-800">
+                    {isRecord ? (
+                      <Trophy className="h-4 w-4" />
+                    ) : isGoal ? (
+                      <Target className="h-4 w-4" />
+                    ) : (
+                      <Bell className="h-4 w-4" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-forest-950">{n.message}</p>
+                    <p className="text-[11px] text-stone-500 mt-0.5">
+                      {n.createdAt.replace("T", " · ").slice(0, 18)}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {/* Section Progression + Recommandation + Graphiques */}
       <section className="rounded-2xl border border-sand-200 bg-white p-6 space-y-6">

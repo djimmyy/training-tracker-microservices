@@ -18,6 +18,16 @@ kind: ServiceAccount
 metadata:
   name: frontend-sa
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: service3-notifications-sa
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: redis-sa
+---
 
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

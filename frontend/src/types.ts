@@ -99,6 +99,12 @@ export interface ExportFileInfo {
   createdAt: string;
 }
 
+export interface NotificationItem {
+  type: "RECORD" | "OBJECTIF" | string;
+  message: string;
+  createdAt: string;
+}
+
 export const DAY_LABELS: Record<number, { short: string; full: string }> = {
   1: { short: "Lun", full: "Lundi" },
   2: { short: "Mar", full: "Mardi" },
