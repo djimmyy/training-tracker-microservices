@@ -17,7 +17,7 @@ const routineExerciseSchema = z.object({
 
 const routineSchema = z.object({
   name: z.string().trim().min(1, "Nom requis").max(80),
-  daysOfWeek: z.array(z.number().int().min(1).max(7)).min(1, "Choisis au moins un jour"),
+  daysOfWeek: z.array(z.number().int().min(1).max(7)).default([]),
   exercises: z.array(routineExerciseSchema).min(1, "Ajoute au moins un exercice"),
 });
 
@@ -50,12 +50,12 @@ function parseRoutineBody(body: unknown, res: Response): store.RoutineInput | nu
   return { name: parsed.data.name, daysOfWeek, exercises };
 }
 
-router.get("/", (req, res) => {
-  res.json(store.listRoutines(req.userId!));
+router.get("/", async (req, res) => {
+  res.json(await store.listRoutines(req.userId!));
 });
 
-router.get("/next", (req, res) => {
-  const next = store.getNextRoutine(req.userId!);
+router.get("/next", async (req, res) => {
+  const next = await store.getNextRoutine(req.userId!);
   if (!next) {
     res.status(404).json({ error: "Aucune routine planifiée" });
     return;
@@ -63,8 +63,8 @@ router.get("/next", (req, res) => {
   res.json(next);
 });
 
-router.get("/:id", (req, res) => {
-  const routine = store.getRoutine(req.userId!, String(req.params.id));
+router.get("/:id", async (req, res) => {
+  const routine = await store.getRoutine(req.userId!, String(req.params.id));
   if (!routine) {
     res.status(404).json({ error: "Routine introuvable" });
     return;
@@ -72,16 +72,45 @@ router.get("/:id", (req, res) => {
   res.json(routine);
 });
 
-router.post("/", (req, res) => {
+const DAY_NAMES: Record<number, string> = {
+  1: "lundi",
+  2: "mardi",
+  3: "mercredi",
+  4: "jeudi",
+  5: "vendredi",
+  6: "samedi",
+  7: "dimanche",
+};
+
+router.post("/", async (req, res) => {
   const input = parseRoutineBody(req.body, res);
   if (!input) return;
-  res.status(201).json(store.createRoutine(req.userId!, input));
+
+  const conflict = await store.findDayConflict(req.userId!, input.daysOfWeek);
+  if (conflict) {
+    res.status(409).json({
+      error: `Le ${DAY_NAMES[conflict.day]} est déjà attribué au plan « ${conflict.routineName} »`,
+    });
+    return;
+  }
+
+  res.status(201).json(await store.createRoutine(req.userId!, input));
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", async (req, res) => {
   const input = parseRoutineBody(req.body, res);
   if (!input) return;
-  const routine = store.updateRoutine(req.userId!, String(req.params.id), input);
+
+  const id = String(req.params.id);
+  const conflict = await store.findDayConflict(req.userId!, input.daysOfWeek, id);
+  if (conflict) {
+    res.status(409).json({
+      error: `Le ${DAY_NAMES[conflict.day]} est déjà attribué au plan « ${conflict.routineName} »`,
+    });
+    return;
+  }
+
+  const routine = await store.updateRoutine(req.userId!, id, input);
   if (!routine) {
     res.status(404).json({ error: "Routine introuvable" });
     return;
@@ -89,8 +118,8 @@ router.put("/:id", (req, res) => {
   res.json(routine);
 });
 
-router.delete("/:id", (req, res) => {
-  const deleted = store.deleteRoutine(req.userId!, String(req.params.id));
+router.delete("/:id", async (req, res) => {
+  const deleted = await store.deleteRoutine(req.userId!, String(req.params.id));
   if (!deleted) {
     res.status(404).json({ error: "Routine introuvable" });
     return;

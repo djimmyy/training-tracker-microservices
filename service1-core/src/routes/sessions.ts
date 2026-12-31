@@ -2,6 +2,8 @@ import { Router, Response } from "express";
 import { z } from "zod";
 import { getExerciseById } from "../catalog";
 import * as store from "../store/memoryStore";
+import * as routineStore from "../store/routineStore";
+import { publishSessionCreated } from "../redis/notificationClient";
 import { SessionExercise } from "../types";
 import { requireAuth } from "../middleware/auth";
 
@@ -30,13 +32,25 @@ const sessionSchema = z.object({
     .min(1),
 });
 
-// Valide le body + vérifie que les exercices existent dans le catalogue.
+// Valide le body + vérifie que les exercices (et la routine éventuelle) existent.
 // Renvoie les données propres, ou null (et la réponse d'erreur est déjà envoyée).
-function parseSessionBody(body: unknown, res: Response): store.SessionInput | null {
+async function parseSessionBody(
+  userId: string,
+  body: unknown,
+  res: Response
+): Promise<store.SessionInput | null> {
   const parsed = sessionSchema.safeParse(body);
   if (!parsed.success) {
     res.status(400).json({ error: "Données invalides", details: parsed.error.issues });
     return null;
+  }
+
+  if (parsed.data.routineId) {
+    const routine = await routineStore.getRoutine(userId, parsed.data.routineId);
+    if (!routine) {
+      res.status(400).json({ error: "Routine introuvable" });
+      return null;
+    }
   }
 
   const exercises: SessionExercise[] = [];
@@ -53,13 +67,13 @@ function parseSessionBody(body: unknown, res: Response): store.SessionInput | nu
 }
 
 // GET /api/sessions
-router.get("/", (req, res) => {
-  res.json(store.listSessions(req.userId!));
+router.get("/", async (req, res) => {
+  res.json(await store.listSessions(req.userId!));
 });
 
 // GET /api/sessions/:id
-router.get("/:id", (req, res) => {
-  const session = store.getSession(req.userId!, req.params.id);
+router.get("/:id", async (req, res) => {
+  const session = await store.getSession(req.userId!, req.params.id);
   if (!session) {
     res.status(404).json({ error: "Séance introuvable" });
     return;
@@ -68,17 +82,25 @@ router.get("/:id", (req, res) => {
 });
 
 // POST /api/sessions
-router.post("/", (req, res) => {
-  const input = parseSessionBody(req.body, res);
+router.post("/", async (req, res) => {
+  const input = await parseSessionBody(req.userId!, req.body, res);
   if (!input) return;
-  res.status(201).json(store.createSession(req.userId!, input));
+
+  const session = await store.createSession(req.userId!, input);
+
+  // Calcule l'objectif hebdomadaire (nombre de jours planifiés dans les routines) et publie vers Redis / Service 3
+  const routines = await routineStore.listRoutines(req.userId!);
+  const weeklyGoalDays = new Set(routines.flatMap((r) => r.daysOfWeek)).size;
+  void publishSessionCreated(session, weeklyGoalDays);
+
+  res.status(201).json(session);
 });
 
 // PUT /api/sessions/:id
-router.put("/:id", (req, res) => {
-  const input = parseSessionBody(req.body, res);
+router.put("/:id", async (req, res) => {
+  const input = await parseSessionBody(req.userId!, req.body, res);
   if (!input) return;
-  const session = store.updateSession(req.userId!, req.params.id, input);
+  const session = await store.updateSession(req.userId!, req.params.id, input);
   if (!session) {
     res.status(404).json({ error: "Séance introuvable" });
     return;
@@ -87,8 +109,8 @@ router.put("/:id", (req, res) => {
 });
 
 // DELETE /api/sessions/:id
-router.delete("/:id", (req, res) => {
-  const deleted = store.deleteSession(req.userId!, req.params.id);
+router.delete("/:id", async (req, res) => {
+  const deleted = await store.deleteSession(req.userId!, req.params.id);
   if (!deleted) {
     res.status(404).json({ error: "Séance introuvable" });
     return;

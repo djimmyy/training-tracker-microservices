@@ -1,23 +1,30 @@
-import { randomUUID } from "crypto";
+import { prisma } from "../db/prisma";
 import { PublicUser, User } from "../types";
 
-const users: User[] = [];
-
-export function findUserByEmail(email: string): User | undefined {
-  return users.find((u) => u.email === email);
+function toUser(row: { id: string; email: string; passwordHash: string; createdAt: Date }): User {
+  return {
+    id: row.id,
+    email: row.email,
+    passwordHash: row.passwordHash,
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
-export function findUserById(id: string): User | undefined {
-  return users.find((u) => u.id === id);
+export async function findUserByEmail(email: string): Promise<User | undefined> {
+  const row = await prisma.user.findUnique({ where: { email } });
+  return row ? toUser(row) : undefined;
 }
 
-export function createUser(email: string, passwordHash: string): User {
-  const user: User = { id: randomUUID(), email, passwordHash, createdAt: new Date().toISOString() };
-  users.push(user);
-  return user;
+export async function findUserById(id: string): Promise<User | undefined> {
+  const row = await prisma.user.findUnique({ where: { id } });
+  return row ? toUser(row) : undefined;
 }
 
-// Retire le hash avant d'envoyer l'utilisateur au client
+export async function createUser(email: string, passwordHash: string): Promise<User> {
+  const row = await prisma.user.create({ data: { email, passwordHash } });
+  return toUser(row);
+}
+
 export function toPublicUser({ passwordHash, ...rest }: User): PublicUser {
   return rest;
 }

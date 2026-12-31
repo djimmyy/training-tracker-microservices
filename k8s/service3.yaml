@@ -12,6 +12,7 @@ spec:
       labels:
         app: service3-notifications
     spec:
+      serviceAccountName: service3-notifications-sa
       enableServiceLinks: false
       containers:
         - name: service3-notifications

@@ -50,7 +50,7 @@ router.get("/:id/recommendation", requireAuth, async (req, res) => {
     return;
   }
 
-  const history = store.getExerciseHistory(req.userId!, exercise.id);
+  const history = await store.getExerciseHistory(req.userId!, exercise.id);
   if (history.length === 0) {
     res.status(404).json({ error: "Aucune séance enregistrée pour cet exercice" });
     return;

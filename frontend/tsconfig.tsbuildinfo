@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/authpage.tsx","./src/components/dashboardpage.tsx","./src/components/exercisepickerdialog.tsx","./src/components/historypage.tsx","./src/components/newsessionpage.tsx","./src/components/routinespage.tsx","./src/hooks/useexerciseimages.ts"],"version":"5.9.3"}
